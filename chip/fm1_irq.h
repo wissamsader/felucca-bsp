@@ -51,6 +51,12 @@ static inline void fm1_icfg_set(uint32_t v) { __asm__ volatile("icfg = %0" ::"r"
 static inline void fm1_irq_off(void) { __asm__ volatile("cli" ::: "memory"); }
 static inline void fm1_irq_on(void) { __asm__ volatile("csync\n\tsti" ::: "memory"); }
 static inline uint32_t fm1_cnum(void) { uint32_t v; __asm__ volatile("%0 = cnum" : "=r"(v)); return v; }   /* 0 / 1 */
+static inline uint32_t fm1_reti(void) { uint32_t v; __asm__ volatile("%0 = reti" : "=r"(v)); return v; }   /* in an
+                                             * interrupt: the address it interrupted (an app's hang watch) */
+static inline uint32_t fm1_etm_pc(uint32_t i) { return FM1_ETM_PC(i & 3u); }   /* the branch trace's four addresses,
+                                             * the newest first. A reset stops the trace (fm1_irq_init starts it again)
+                                             * and leaves them: read first thing at a start, they are the last four
+                                             * branches before the reset (after a watchdog's: where the chip hung) */
 
 #define FM1_CRASH_MAGIC 0x43525348u          /* "CRSH" */
 typedef struct {

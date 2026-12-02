@@ -8,3 +8,13 @@
 #pragma once
 
 #define FM1_INLINE static inline __attribute__((always_inline))
+
+/* fm1_opaque: x as it is, through a value the compiler can not see into, so a bound applied after it (x & 15) is
+ * kept even where the compiler could prove it: a RAM index masked where it is used survives a loop count spilled to
+ * the stack and read back wrong (the second core's misread, fm1_cpu1.h; DRIFT's voice_run, 11-28). No code: an
+ * empty asm with x in a register */
+FM1_INLINE unsigned int fm1_opaque(unsigned int x)
+{
+    __asm__ volatile("" : "+r"(x));
+    return x;
+}
